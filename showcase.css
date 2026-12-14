@@ -196,3 +196,25 @@ body.work-only .site-nav a{pointer-events:auto}
 .screenBar,#videoModal .modal-close{height:36px}
 #videoModal .modal-title{font-size:21px}
 }
+
+.brInfo{font:16px/1.55 var(--body);max-width:52ch;margin:24px 0 0}
+.brMore{display:inline-block;margin-top:24px;border-bottom:1px solid;padding-bottom:4px;font:600 13px 'DM Sans',Arial;letter-spacing:.04em}
+.staticWork article{border-top:1px solid #555;padding:14px}
+.staticWork a{text-decoration:underline}
+@media(max-width:760px){
+ #work{--size:min(82vw,55svh,430px);--gap:10px;padding-top:74px;padding-bottom:48px}
+ #work .posters{display:flex;gap:var(--gap);margin:0 calc(-1 * var(--pad));padding:0 calc((100% + 2 * var(--pad) - var(--size))/2);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;mask-image:none}
+ #work .brCard{flex:0 0 var(--size);width:var(--size);min-height:0;max-height:none;aspect-ratio:.69;scroll-snap-align:center;clip-path:inset(calc(var(--distance)*5%) 0);opacity:calc(1 - var(--distance)*.43)}
+ #work .brNav{display:flex;gap:8px;width:100%;max-width:440px;margin:12px auto 0}
+ #work .contactFrames{flex:1;display:flex;gap:3px;align-items:center}
+ #work .contactFrames button{width:auto;flex:1;aspect-ratio:auto;height:44px;background:none;opacity:1;filter:none}
+ #work .contactFrames img{display:none}
+ #work .contactFrames button:after{content:"";position:absolute;inset:20px 0;background:#534f48;box-shadow:none;border-radius:4px}
+ #work .contactFrames button[aria-pressed=true]:after{background:var(--red)}
+ #work .brNav>button{width:40px;height:40px;border:0}
+ .brHead{margin-bottom:16px}
+ .brTools{margin-top:14px}
+ .cap p{font-size:13px}
+ .cap h3{margin:6px 0}
+}
+@media(max-width:760px) and (orientation:landscape){#work{--size:260px}}

@@ -1,16 +1,10 @@
 function mountShowcase(play) {
   const root=document.getElementById('work'), find=s=>root.querySelector(s);
-  const entries=[
-    {key:'dhindora',video:'SEk-A8OjqBs',title:'Dhindora 2',client:'Netflix India',role:'Kareena Kapoor × Bhuvan Bam'},
-    {key:'eetha',video:'nCa4BGy3MJ8',title:'Eetha',client:'Maddock Films',role:'Official trailer'},
-    {key:'prahaar',video:'GPL2zRbQ_qw',title:'Prahaar',client:'Netflix India',role:'The Untold Story of Ujjwal Nikam · Official trailer'},
-    {key:'khali',url:'https://www.thesun.co.uk/sport/40743711/wwe-the-great-khali-pink-onesie-in-netflix-photoshoot/',title:'Khali goes K-Paglu',client:'Netflix India',role:'The Great Khali in The Sun'},
-    ...Array.from(root.querySelectorAll('article'),el=>({
-      key:el.dataset.video,video:el.dataset.video,
-      title:el.querySelector('h3').textContent,client:el.querySelector('.eyebrow').textContent,
-      role:el.querySelector('.work-role span').textContent,fallback:el.querySelector('img').src
-    }))
-  ];
+  const entries=Array.from(root.querySelectorAll('article[data-key]'),a=>({
+    key:a.dataset.key,video:a.dataset.video,title:a.querySelector('h3').textContent,
+    url:a.dataset.video?null:a.querySelector('a').href,
+    client:a.querySelector('p').textContent,role:a.querySelector('small').textContent,fallback:a.dataset.fallback
+  }));
   const query=new URLSearchParams(location.search).get('show')?.split(',');
   const ordered=keys=>Array.from(new Set(keys)).map(key=>entries.find(x=>x.key===key)).filter(Boolean);
   let items=query?ordered(query):entries.slice();
@@ -22,7 +16,7 @@ function mountShowcase(play) {
     <div class="picks"><div class="pickerIntro">Choose projects <small>Use ↑ to put a project first</small></div><div id="options"></div>
     <div class="pickTools"><button id="resetPicks">Reset all</button><button id="apply">Apply</button></div></div></details>
     <button id="copyWorkButton">Copy link</button></div></div>
-    <div class="posters" aria-label="Selected projects"></div><div class="brNav"><button aria-label="Previous project">←</button><div class="contactFrames" aria-label="Jump to a project"></div><button aria-label="Next project">→</button></div>
+    <div class="posters" role="region" aria-roledescription="carousel" aria-label="Selected projects"></div><div class="brNav"><button aria-label="Previous project">←</button><div class="contactFrames" aria-label="Jump to a project"></div><button aria-label="Next project">→</button></div>
     `;
   const jumps=find('.contactFrames'),strip=find('.posters'),menu=find('details');
   const pad=n=>String(n).padStart(2,'0');
@@ -51,7 +45,7 @@ function mountShowcase(play) {
   function mark(i){
     active=i;
     Array.from(strip.children).forEach((card,j)=>{
-      const selected=mobile.matches||j===i+buffer;
+      const selected=j===i+buffer;
       card.classList.toggle('selected',selected);
       card.inert=!selected;
       card.style.setProperty('--distance',Math.min(2,Math.abs(j-i-buffer)));
@@ -59,32 +53,32 @@ function mountShowcase(play) {
     Array.from(jumps.children).forEach((button,j)=>button.setAttribute('aria-pressed',j===mod(i)));
   }
   function move(i,instant=false){
-    if(mobile.matches||!strip.clientWidth)return;
+    if(!strip.clientWidth)return;
     if(!buffer)i=mod(i);
     strip.scrollTo({left:(i+buffer)*stride(),behavior:instant||reduce.matches?'instant':'smooth'});
     if(instant)mark(i);
   }
   strip.onscroll=()=>{
-    if(mobile.matches||!stride())return;
-    const i=Math.round(strip.scrollLeft/stride())-buffer;
+    if(!stride())return;
+    const i=Math.max(-buffer,Math.min(strip.children.length-1-buffer,Math.round(strip.scrollLeft/stride())-buffer));
     if(active!==i)mark(i);
     clearTimeout(timer);
     timer=setTimeout(()=>{if(active<0||active>=items.length)move(mod(active),true)},180);
   };
   const shift=dir=>move(mod(active)+dir);
   find('.brNav button').onclick=()=>shift(-1);
-  find('.brNav button:last-child').onclick=()=>shift(1);
+  find('.brNav>button:last-child').onclick=()=>shift(1);
   strip.addEventListener('click',e=>{
-    if(mobile.matches)return;
+
     const hit=Array.from(strip.children).findIndex(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right});
     if(hit>=0&&hit!==active+buffer)move(hit-buffer);
   });
   root.addEventListener('keydown',e=>{
     if(menu.open&&e.key==='Escape'){menu.open=false;find('summary').focus()}
-    if(mobile.matches||menu.open||document.body.classList.contains("modal-open")||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    if(menu.open||document.body.classList.contains("modal-open")||!['ArrowLeft','ArrowRight'].includes(e.key))return;
     e.preventDefault();
     const next=e.key==='ArrowRight';
-    find(next?'.brNav button:last-child':'.brNav button').focus({preventScroll:true});
+    find(next?'.brNav>button:last-child':'.brNav>button').focus({preventScroll:true});
     shift(next?1:-1);
   });
   function render(){
@@ -92,16 +86,17 @@ function mountShowcase(play) {
     find('#total').textContent='('+items.length+')';
     strip.replaceChildren();
     jumps.replaceChildren();
-    if(!mobile.matches)items.forEach((x,i)=>{
+    items.forEach((x,i)=>{
       const jump=document.createElement('button'),img=new Image(),n=entries.indexOf(x);
       jump.title=x.title;
       jump.setAttribute('aria-label','Show '+x.title);
       jump.onclick=()=>move(i,Math.abs(active-i)>2);
+      if(mobile.matches)img.loading='lazy';
       paint(img,x,crops[n]);
       jump.append(img);
       jumps.append(jump);
     });
-    buffer=mobile.matches||items.length<4?0:3;
+    buffer=items.length<4?0:3;
     find('.brNav').hidden=items.length<2;
     for(let j=0;j<items.length+buffer*2;j++){
       const i=mod(j-buffer),x=items[i],n=entries.indexOf(x);
@@ -130,8 +125,8 @@ function mountShowcase(play) {
     }
     mark(0);move(0,true);
   }
-  mobile.addEventListener('change',render);
-  new ResizeObserver(()=>{if(!mobile.matches)move(mod(active),true)}).observe(strip);
+
+  new ResizeObserver(()=>{move(mod(active),true)}).observe(strip);
   const options=find('#options');
   function arrange(order){
     for(const x of order){
