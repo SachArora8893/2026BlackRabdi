@@ -29,64 +29,19 @@ function mountShowcase(play) {
   const names=['Dhindora 2','Eetha','Prahaar','K-Paglu','Happy Patel','Cocktail 2','Ikkis','Happy Patel','Subedaar','Happy Patel'];
   const credits=['Kareena Kapoor × Bhuvan Bam','Official trailer','The Untold Story of Ujjwal Nikam','The Great Khali × Netflix India'];
   const pressImage='https://staticimg.publishstory.co/thumb/135070124.cms?imgsize=2352105&width=1280&height=720&resizemode=8';
-  // [YouTube thumbnail number, horizontal anchor, magnification]. Zero is the original cover.
-  const shots=[
-    [[0,84,1.24],[1,58,1],[3,50,1]],
-    [[0,32,1.08],[1,51,1.25],[3,82,1.24]],
-    [[0,50,1.12],[3,22,1.23],[2,66,1.24]],
-    [[0,75,1.06]],
-    [[2,49,1.17],[3,33,1.2],[1,70,1.2]],
-    [[1,34,1.34],[2,48,1.34],[3,56,1.33]],
-    [[1,57,1],[2,22,1],[3,61,1]],
-    [[1,62,1],[2,60,1],[3,30,1]],
-    [[3,32,1],[1,55,1],[2,72,1]],
-    [[1,52,1.18],[2,49,1.24],[3,54,1.15]]
-  ];
-  function still(x,shot){
-    return x.url||'https://i.ytimg.com/vi/'+x.video+'/maxres'+(shot[0]||'default')+'.jpg';
-  }
-  function paint(img,x,shot){
-    const [id,cx,z]=shot;
+  const crops=[[84,1.24],[32,1.08],[50,1.12],[74,1],[46,1],[50,1.02],[36,1.08],[36,1],[49,1.06],[68,1.18]];
+  function paint(img,x,[cx,z]){
     img.alt='';img.draggable=false;
     img.style.objectPosition=cx+'% 0%';
     img.style.setProperty('--zoom',z);
-    img.style.transformOrigin=cx+'% '+(id?'50%':'0%');
+    img.style.transformOrigin=cx+'% 0%';
     img.onerror=()=>{
       img.onerror=null;
-      if(img.classList.contains('alternate'))img.remove();
-      else if(x.fallback)img.src=x.fallback;
+      if(x.fallback)img.src=x.fallback;
       else if(x.video)img.src='https://i.ytimg.com/vi/'+x.video+'/hqdefault.jpg';
       else img.remove();
     };
-    img.src=x.url?pressImage:still(x,shot);
-  }
-  function addFrames(card,x,n){
-    const cover=card.querySelector('.cover');
-    if(!x.video)return;
-    const marks=document.createElement('span');
-    marks.className='marks';
-    marks.innerHTML='<i></i><i></i><i></i>';
-    cover.append(marks);
-    const frames=[];
-    function display(k){
-      frames.forEach((im,i)=>im.classList.toggle('visible',i+1===k));
-      marks.dataset.frame=k;
-    }
-    cover.addEventListener('pointermove',e=>{
-      if(!card.classList.contains('selected')||mobile.matches||e.pointerType==='touch')return;
-      if(!frames.length){
-        for(const shot of shots[n].slice(1)){
-          const im=new Image();
-          im.className='alternate';
-          frames.push(im);
-          paint(im,x,shot);
-          cover.append(im);
-        }
-      }
-      const r=cover.getBoundingClientRect();
-      display(Math.max(0,Math.min(2,Math.floor(3*(e.clientX-r.left)/r.width))));
-    });
-    cover.onpointerleave=()=>display(0);
+    img.src=x.url?pressImage:'https://i.ytimg.com/vi/'+x.video+'/maxresdefault.jpg';
   }
   const mobile=matchMedia('(max-width: 760px)');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -142,7 +97,7 @@ function mountShowcase(play) {
       jump.title=x.title;
       jump.setAttribute('aria-label','Show '+x.title);
       jump.onclick=()=>move(i,Math.abs(active-i)>2);
-      paint(img,x,shots[n][0]);
+      paint(img,x,crops[n]);
       jump.append(img);
       jumps.append(jump);
     });
@@ -157,13 +112,15 @@ function mountShowcase(play) {
         <div class="actions"><button class="watch"></button></div></div>`;
       const q=s=>card.querySelector(s),cover=q('.cover'),watch=q('.watch'),img=q('img');
       if(mobile.matches&&i>1)img.loading='lazy';
-      paint(img,x,shots[n][0]);
-      addFrames(card,x,n);
+      paint(img,x,crops[n]);
+
       q('.studio').textContent=x.client.split(' · ')[0];
       q('h3').textContent=names[n];
       q('p').textContent=x.url?'The Great Khali in The Sun UK':credits[n]||(n===5?'Official trailer':x.title);
       watch.textContent=x.url?'Read article':'Play film';
       watch.dataset.video=x.video||'';
+      watch.dataset.project=names[n];
+      watch.dataset.studio=q('.studio').textContent;
 
       watch.setAttribute('aria-label',x.url?'Read article in The Sun':'Play '+x.title);
       watch.onclick=()=>x.url?window.open(x.url,'_blank','noopener,noreferrer'):play(watch);
@@ -190,7 +147,7 @@ function mountShowcase(play) {
       sub.textContent=credits[n]||x.title;
       title.append(sub);
       const thumb=new Image();
-      paint(thumb,x,shots[n][0]);
+      paint(thumb,x,crops[n]);
       label.append(input,thumb,title);
       const up=document.createElement('button');
       up.setAttribute('aria-label','Lead with '+x.title);

@@ -1,3 +1,17 @@
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/bodonimoda/v28/aFT07PxzY382XsXX63LUYJSPUqb0pL6OQqxrZLnVbvZedvJtj-V7tIaZGsN4sQ.ttf) format('truetype');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/dmsans/v17/rP2tp2ywxg089UriI5-g4vlH9VoD8CmcqZG40F9JadbnoEwAfJthTg.ttf) format('truetype');
+}
 .ticker-set{min-width:100vw;justify-content:space-around}
 #work{--red:#fa503a;--ivory:#eeeae1;--gap:clamp(10px,1.1vw,24px);padding:clamp(84px,7vw,130px) var(--pad);color:var(--ivory);background:#100f0e}
 #work:before{display:none}
@@ -63,15 +77,9 @@ body.work-only #workOnlyExit{bottom:auto;top:14px;right:var(--pad);background:#1
 @media(max-width:360px){.brTools{letter-spacing:.04em;gap:8px}}
 #work{background:radial-gradient(ellipse at 50% 48%,#30231c66,transparent 65%),#0e0d0c}
 .cover img{pointer-events:none;transition:opacity .38s,filter .6s}
-.cover img.alternate{opacity:0}
-.cover img.alternate.visible{opacity:1}
 .num{font:11px/1 Arial;letter-spacing:.12em;font-variant-numeric:tabular-nums}
 .num small{font-size:inherit;opacity:.7}
-.marks{display:none;position:absolute;z-index:2;top:5.4%;right:7%;gap:4px}
-.marks i{display:block;height:2px;width:20px;background:#ffffff70}
-.marks[data-frame="0"] i:first-child,.marks[data-frame="1"] i:nth-child(2),.marks[data-frame="2"] i:last-child{background:var(--ivory)}
 @media(min-width:761px) and (hover:hover){
-.selected .cover:hover .marks{display:flex}
 .brCard:not(.selected):hover{opacity:.9}
 }
 #work .actions .watch{min-width:138px;transition:background .25s,transform .25s}
@@ -120,11 +128,10 @@ body.work-only .site-nav a{pointer-events:auto}
 .client-logo{height:var(--band);min-width:165px;mix-blend-mode:screen}
 .client-logo.maddock,.client-logo.aamir{opacity:1;overflow:hidden}
 .client-logo.maddock{width:198px}
-.client-logo.maddock img{flex:none;max-width:none;max-height:none;width:286px;filter:contrast(1.1)}
-.client-logo.aamir img{max-width:none;max-height:none;height:104px;filter:invert(1) grayscale(1) contrast(1.2) brightness(1.3)}
+.client-logo.maddock img{flex:none;max-width:none;max-height:none;width:228.8px;filter:contrast(1.1)}
+.client-logo.aamir img{max-width:none;max-height:none;height:83.2px;filter:invert(1) grayscale(1) contrast(1.2) brightness(1.3)}
 .hero .hero-corners i:nth-child(n+3){bottom:calc(var(--band) + 24px)}
 .hero .scroll-note{bottom:calc(var(--band) + 19px);left:calc(var(--pad) + 49px)}
-.modal .modal-shell{width:min(1440px,94vw,calc((100dvh - 140px) * 1.77778))}
 .modal{padding:0}
 @media(max-width:760px){
 .hero{--band:98px}
@@ -132,8 +139,8 @@ body.work-only .site-nav a{pointer-events:auto}
 .ticker-set{gap:clamp(28px,12vw,52px);padding:0 clamp(14px,6vw,26px)}
 .client-logo{min-width:126px}
 .client-logo.maddock{width:clamp(140px,40vw,157px)}
-.client-logo.maddock img{width:clamp(200px,59vw,230px)}
-.client-logo.aamir img{height:89px}
+.client-logo.maddock img{width:clamp(160px,47.2vw,184px)}
+.client-logo.aamir img{height:71.2px}
 .client-logo.netflix svg{width:99px}
 .client-logo.prime img{max-height:28px}
 .hero .scroll-note{left:calc(var(--pad) + 30px)}
@@ -147,3 +154,45 @@ body.work-only .site-nav a{pointer-events:auto}
 .pickRow:nth-child(-n+3) img{object-fit:cover}
 @media(max-width:760px){.hero .ticker{animation-duration:19s}}
 @media(hover:none){.ticker-shell .ticker:hover{animation-play-state:running}}
+.brHead h2,.cap h3,#videoModal .modal-title{font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:-.059em}
+.brHead h2{font-size:clamp(52px,min(6.1vw,9svh),134px);line-height:1.06}
+.brHead h2 em{font-weight:inherit}
+.brHead h2 i{padding-left:.03em}
+.cap h3{font-size:calc(var(--size)*.125);line-height:1.12}
+.brTools,.cap p,.num,.studio,#work .actions button,.picks label,.pickRow small,.pickerIntro small{font-family:'DM Sans',Arial,sans-serif}
+.cap p{font-size:clamp(13px,1vw,17px)}
+#work .cover:before{content:'';position:absolute;inset:-35% -80%;pointer-events:none;z-index:1;transform:translateX(-85%) skewX(-22deg);background:linear-gradient(90deg,transparent 30%,#fff6de0d 39%,#fff6de40 49%,#fff6de0a 56%,transparent 68%);mix-blend-mode:screen}
+@keyframes silverLight{to{transform:translateX(85%) skewX(-22deg)}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+#work .selected:hover .cover:before{animation:silverLight 1.15s cubic-bezier(.2,.55,.4,1)}
+#work .cover img{transition:filter .42s,transform 1.05s cubic-bezier(.2,.65,.25,1)}
+#work .selected:hover .cover img{transform:scale(calc(var(--zoom)*1.045));filter:contrast(1.24) saturate(1.07) brightness(1.06)}
+}
+#videoModal{background:#030303fa;padding:0;overflow:auto}
+#videoModal .modal-shell{width:min(100vw,calc((100dvh - 48px) * 16 / 9));transform:none}
+#videoModal .modal-box{border:none;box-shadow:none}
+.screenBar,.screenID{display:flex;align-items:center;gap:18px}
+.screenBar{height:48px;padding:0 12px 0 17px;background:#080807;color:#f5f0e7}
+.screenID{margin-right:auto;min-width:0}
+.screenID:before{content:'';background:#fa503a;width:7px;height:7px;border-radius:50%;flex:none}
+#videoModal .modal-title{font-size:25px;line-height:1.35;white-space:nowrap}
+#filmStudio,#videoModal .modal-youtube{font:600 10px 'DM Sans',sans-serif;text-transform:uppercase;letter-spacing:.15em;color:#c9c5be;border:none}
+#videoModal .modal-close{font:300 28px/1 Arial;position:static;border:0;background:transparent;color:white;letter-spacing:0;padding:0;width:40px;height:42px}
+#videoModal .modal-close:hover,#videoModal .modal-youtube:hover{color:#fa503a}
+@media(max-width:760px){
+.brHead h2{font-size:12vw}
+#filmStudio{display:none}
+.screenBar,.screenID{gap:10px}
+#videoModal .modal-title{font-size:21px}
+#videoModal .modal-youtube{font-size:9px}
+}
+@media(orientation:landscape) and (max-height:540px){
+#videoModal .modal-shell{width:min(100vw,calc(100dvh * 16 / 9))}
+#videoModal .screenBar{position:absolute;right:0;top:0;height:36px;z-index:3;padding:0;background:#000b}
+#videoModal .screenID,#videoModal .modal-youtube{display:none}
+}
+@media(min-height:541px) and (max-height:840px) and (orientation:landscape){
+#videoModal .modal-shell{width:min(100vw,calc((100dvh - 36px) * 16 / 9))}
+.screenBar,#videoModal .modal-close{height:36px}
+#videoModal .modal-title{font-size:21px}
+}

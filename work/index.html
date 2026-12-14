@@ -253,8 +253,8 @@ body.work-only .nav-links a:not([href="#work"]),body.work-only .menu-button{disp
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition-duration:.001ms!important}.reveal{opacity:1;transform:none}}
 </style>
-<link rel="stylesheet" href="/showcase.css"/>
-<script src="/showcase.js"></script>
+<link rel="stylesheet" href="/showcase.css?v=6"/>
+<script src="/showcase.js?v=6"></script>
 </head>
 <body class="work-only" data-page="work">
 <div aria-hidden="true" class="grain"></div><div aria-hidden="true" class="cursor"></div>
@@ -382,9 +382,12 @@ body.work-only .nav-links a:not([href="#work"]),body.work-only .menu-button{disp
 </main>
 <div aria-hidden="true" aria-label="Selected work video player" aria-modal="true" class="modal" id="videoModal" role="dialog">
 <div class="modal-shell" role="document">
-<button aria-label="Close video" class="modal-close" id="modalClose" type="button">CLOSE ×</button>
+<div class="screenBar">
+<div class="screenID"><span class="modal-title" id="modalTitle"></span><span id="filmStudio"></span></div>
+<a class="modal-youtube" href="#" id="modalYoutube" rel="noopener noreferrer" target="_blank">YouTube ↗</a>
+<button aria-label="Close video" class="modal-close" id="modalClose" type="button">×</button>
+</div>
 <div class="modal-box"><div class="modal-frame" id="modalFrame"></div></div>
-<div class="modal-foot"><span class="modal-title" id="modalTitle">SELECTED WORK</span><a class="modal-youtube" href="#" id="modalYoutube" rel="noopener noreferrer" target="_blank">WATCH ON YOUTUBE ↗</a></div>
 </div>
 </div>
 <button class="work-only-exit" id="workOnlyExit">FULL SITE</button>
@@ -410,13 +413,32 @@ body.work-only .nav-links a:not([href="#work"]),body.work-only .menu-button{disp
   const modalTitle=document.getElementById('modalTitle');
   const modalYoutube=document.getElementById('modalYoutube');
   const modalClose=document.getElementById('modalClose');
-  let lastVideoTrigger=null;
+  let lastVideoTrigger=null,player=null;
+  // Reuse the official player API when available. The direct iframe works without it.
+  function bindPlayer(iframe){
+    if(!iframe.isConnected||!window.YT?.Player)return;
+    let first=true;
+    player=new YT.Player(iframe,{events:{
+      onReady:({target})=>{if(iframe.isConnected)target.unMute()},
+      onStateChange:({data,target})=>{
+        if(!iframe.isConnected||data!==1||!first)return;
+        first=false;
+        if(target.getCurrentTime()>1)target.seekTo(0,true);
+      }
+    }});
+  }
+  window.onYouTubeIframeAPIReady=()=>{
+    const frame=modalFrame.querySelector('iframe');
+    if(frame&&!player)bindPlayer(frame);
+  };
 
   function closeVideoModal(){
     if(!videoModal.classList.contains('open'))return;
     videoModal.classList.remove('open');
     videoModal.setAttribute('aria-hidden','true');
     body.classList.remove('modal-open');
+    document.querySelector('main').inert=false;
+    if(player){player.destroy?.();player=null}
     modalFrame.replaceChildren();
     if(lastVideoTrigger){lastVideoTrigger.focus({preventScroll:true});lastVideoTrigger=null;}
   }
@@ -424,10 +446,12 @@ body.work-only .nav-links a:not([href="#work"]),body.work-only .menu-button{disp
   function openVideoModal(card){
     const id=card.dataset.video;
     const title=(card.getAttribute('aria-label')||'Selected work').replace(/^Play\s+/i,'');
-    const watchUrl=`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
+    const watchUrl=`https://www.youtube.com/watch?v=${encodeURIComponent(id)}&t=0s`;
     lastVideoTrigger=card;
-    modalTitle.textContent=title;
+    modalTitle.textContent=card.dataset.project||title;
+    document.getElementById('filmStudio').textContent=card.dataset.studio||'';
     modalYoutube.href=watchUrl;
+    if(player){player.destroy?.();player=null}
     modalFrame.replaceChildren();
 
     if(location.protocol==='file:'){
@@ -444,17 +468,24 @@ body.work-only .nav-links a:not([href="#work"]),body.work-only .menu-button{disp
       }
       const iframe=document.createElement('iframe');
       iframe.title=title;
-      iframe.src=`https://www.youtube.com/embed/${encodeURIComponent(id)}?${params.toString()}`;
+      iframe.src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params.toString()}`;
       iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       iframe.referrerPolicy='strict-origin-when-cross-origin';
       iframe.allowFullscreen=true;
       iframe.setAttribute('loading','eager');
       modalFrame.appendChild(iframe);
+      if(window.YT?.Player)bindPlayer(iframe);
+      else if(!document.getElementById('yt-api')){
+        const api=document.createElement('script');
+        api.id='yt-api';api.src='https://www.youtube.com/iframe_api';
+        document.head.append(api);
+      }
     }
 
     videoModal.classList.add('open');
     videoModal.setAttribute('aria-hidden','false');
     body.classList.add('modal-open');
+    document.querySelector('main').inert=true;
     requestAnimationFrame(()=>modalClose.focus({preventScroll:true}));
   }
 
