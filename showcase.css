@@ -218,3 +218,18 @@ body.work-only .site-nav a{pointer-events:auto}
  .cap h3{margin:6px 0}
 }
 @media(max-width:760px) and (orientation:landscape){#work{--size:260px}}
+
+/* A stationary client panel keeps complete wordmarks visible in mobile webviews. */
+@media (max-width:760px), (max-height:500px) and (pointer:coarse) {
+  .hero{--band:132px}
+  .hero .ticker-shell{overflow:visible;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .hero .ticker-label,.hero .ticker-set[aria-hidden="true"]{display:none}
+  .hero .ticker{width:100%;height:100%;animation:none;transform:none}
+  .hero .ticker-set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));width:100%;min-width:0;height:100%;gap:0 12px;padding:5px 16px}
+  .hero .client-logo{width:100%;min-width:0;height:100%;overflow:visible;mix-blend-mode:normal;filter:none}
+  .hero .client-logo img,.hero .client-logo svg{max-width:100%;max-height:100%;object-fit:contain}
+  .hero .client-logo.maddock img{width:158px;height:60px;filter:grayscale(1) contrast(1.1)}
+  .hero .client-logo.aamir img{width:auto;height:60px}
+  .hero .client-logo.netflix svg{width:82px;height:auto}
+  .hero .client-logo.prime img{width:auto;height:24px}
+}
